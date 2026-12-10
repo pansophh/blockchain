@@ -152,7 +152,7 @@ def latex_summary(table: pd.DataFrame, components: pd.DataFrame, regimes: pd.Dat
         for name in keys:
             command(prefix + keys[name] + "PnL", regime.loc[name, "pnl"])
     command("NonpositiveStaticFunding", regimes.loc[(False, "static"), "funding"])
-    (RESULTS / "numbers.tex").write_text("\n".join(output) + "\n", encoding="utf-8")
+    (RESULTS / "numbers.tex").write_text("\n".join(output) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> None:
@@ -194,9 +194,10 @@ def main() -> None:
     outputs = {"metrics": table, "components": components, "regimes": regimes, "daily": daily_table,
                "signals": days, "settlements": events, "trades": fills.set_index(["strategy", "timestamp"])}
     for name, frame in outputs.items():
-        frame.to_csv(RESULTS / f"{name}.csv", encoding="utf-8", float_format="%.15g")
+        frame.to_csv(RESULTS / f"{name}.csv", encoding="utf-8", float_format="%.15g", lineterminator="\n")
     pd.concat(paths, names=["strategy", "timestamp"]).to_csv(
-        RESULTS / "hourly.csv.gz", compression={"method": "gzip", "mtime": 0}, float_format="%.15g",
+        RESULTS / "hourly.csv.gz", compression={"method": "gzip", "mtime": 0},
+        float_format="%.15g", lineterminator="\n",
     )
     figures(paths)
     latex_summary(table, components, regimes, events, paths, days)

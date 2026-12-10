@@ -166,7 +166,7 @@ def main() -> None:
         "sha256_uncompressed": digests,
         "sources": {"klines": ARCHIVE, "funding": FUNDING_URL, "lending": AAVE_URL, "gas": [BLOCK_URL, RPC_URL]},
     }
-    (DATA / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (DATA / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
