@@ -1,0 +1,17 @@
+{
+  "sha256_uncompressed": {
+    "prices.csv.gz": "99f86313a82d97420719b11014d42a2703c958788a909882bdadc9dfe3f85656",
+    "funding.csv": "c0d5fd2db6c1b312d1aedc535586e4922a5fc7ec095eead0ce2417f308fb964e",
+    "aave.csv": "b02dd28168a29875f2905ecba77a0d994f3b4b5c6471acf80b8457adccc55ad9",
+    "gas.csv": "b1700ec12b68397f8e4d47d3bb9e161cf7d4f1eb8824c874242530227250b7a3"
+  },
+  "sources": {
+    "klines": "https://data.binance.vision/data",
+    "funding": "https://fapi.binance.com/fapi/v1/fundingRate",
+    "lending": "https://yields.llama.fi/chart/f981a304-bb6c-45b8-b0c5-fd2f515ad23a",
+    "gas": [
+      "https://coins.llama.fi/block/ethereum",
+      "https://ethereum-rpc.publicnode.com"
+    ]
+  }
+}
