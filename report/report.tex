@@ -1,32 +1,26 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=23mm,top=21mm,bottom=22mm]{geometry}
+\usepackage[margin=25mm]{geometry}
 \usepackage{fontspec}
-\setmainfont{LibertinusSerif-Regular.otf}[
-  BoldFont=LibertinusSerif-Bold.otf, ItalicFont=LibertinusSerif-Italic.otf]
+\setmainfont{cmunrm.otf}[BoldFont=cmunbx.otf,ItalicFont=cmunti.otf]
 \usepackage[russian]{babel}
-\usepackage{amsmath,booktabs,graphicx,xcolor}
-\usepackage[font=small,labelfont=bf,labelsep=period,skip=5pt]{caption}
-\usepackage[unicode,colorlinks,allcolors=blue!55!black]{hyperref}
-\hypersetup{pdftitle={Фильтр фандинга ETHUSDT}}
-\definecolor{navy}{HTML}{213E61}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\setlength{\emergencystretch}{2em}
-\raggedbottom
+\usepackage{amsmath,booktabs,graphicx}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\setlength{\emergencystretch}{1em}
 \graphicspath{{../results/}}
 \input{../results/numbers.tex}
-\addto\captionsrussian{\renewcommand{\refname}{Источники}}
+
+\title{Фильтр фандинга ETHUSDT}
+\author{}
+\date{Binance spot и perpetual, Aave V3 USDT. 2025 год}
 
 \begin{document}
-
-{\LARGE\bfseries\color{navy} Фильтр фандинга ETHUSDT\par}
-Binance spot и perpetual, Aave V3 USDT. 2025 год
+\maketitle
 
 \section{Стратегия}
 
 Гипотеза --- экономия на отрицательных выплатах превышает издержки смены позиции. Сравниваем чистый PnL фильтра, статической пары и депозита в Aave V3.
 
-\textbf{Статическая пара.} Покупаем $q$ ETH на споте и открываем линейный perpetual-шорт на $q$ ETH. Количество фиксируем до закрытия в конце периода. При ценах $S_t$ и $P_t$ часовой ценовой PnL равен $q\Delta S_t-q\Delta P_t=-q\Delta(P_t-S_t)$. Фандинг и торговые издержки учитываются отдельно \cite{pricing,binance}.
+\textbf{Статическая пара.} Покупаем $q$ ETH на споте и открываем линейный perpetual-шорт на $q$ ETH. Количество фиксируем до закрытия в конце периода. При ценах $S_t$ и $P_t$ часовой ценовой PnL равен $q\Delta S_t-q\Delta P_t=-q\Delta(P_t-S_t)$. Фандинг и торговые издержки учитываются отдельно~\cite{pricing,binance}.
 
 \textbf{Фильтр.} В 00:30 UTC считаем среднее по трём уже прошедшим выплатам за 24 ч. Для времени решения $d$, времени выплаты $\tau_j$ и ставки $f_j$
 \[
@@ -52,34 +46,31 @@ Binance spot и perpetual, Aave V3 USDT. 2025 год
 \]
 где $H_t$ --- часовой максимум mark price, $M_t$ --- меньший баланс маржи до и после выплаты внутри часа. Нарушение останавливает прогон. Минимальный запас над порогом 1\% составил \StaticMargin{} п.п. у статики и \FilterMargin{} п.п. у фильтра.
 
-\newpage
 \section{Данные и исполнение}
 
 \textbf{Горизонт.} 01.01.2025 01:00 --- 01.01.2026 01:00 UTC, 365 суток. Последний завершённый год с общим покрытием выбран до расчёта доходностей. Начальный капитал каждого портфеля 10\,000 USDT.
 
-\textbf{Цены.} 8\,761 часовая точка Binance ETHUSDT Spot и линейного USDⓈ-M ETHUSDT Perpetual, включая финальное закрытие. Используем цены открытия свечей и отдельный ряд их максимумов по mark price для проверки маржи. На входе метки спота в мкс, фьючерса в мс. Сопоставляем их по UTC \cite{binance}.
+\textbf{Цены.} 8\,761 часовая точка Binance ETHUSDT Spot и линейного USD-M ETHUSDT Perpetual, включая финальное закрытие. Используем цены открытия свечей и отдельный ряд их максимумов по mark price для проверки маржи. На входе метки спота в мкс, фьючерса в мс. Сопоставляем их по UTC~\cite{binance}.
 
-\textbf{Фандинг.} API Binance даёт 1\,095 выплат и три ставки для первого сигнала. Одна ставка $0{,}0001$ означает 0,01\% за выплату. Времена около 00:00, 08:00 и 16:00 UTC проверены по сетке, в расчёте сохранены миллисекунды. Пропуск цены или выплаты прерывает прогон \cite{binance}.
+\textbf{Фандинг.} API Binance даёт 1\,095 выплат и три ставки для первого сигнала. Одна ставка $0{,}0001$ означает 0,01\% за выплату. Времена около 00:00, 08:00 и 16:00 UTC проверены по сетке, в расчёте сохранены миллисекунды. Пропуск цены или выплаты прерывает прогон~\cite{binance}.
 
-\textbf{Порядок.} В $\tau_j$ открытый шорт получает $qF_j f_j$, где $F_j$ --- mark price выплаты. При $f_j<0$ шорт платит. В 00:30 в сигнал входит выплата около полуночи. В 01:00 доступны цены открытия для исполнения. Средняя ставка в первый день составила \FirstMean\%. Пара открылась в 01:00 и получила первые \FirstFunding{} USDT в 08:00 при $f_j=0{,}01\%$ и $F_j=3\,345{,}84$ USDT.
+\textbf{Порядок.} В $\tau_j$ открытый шорт получает $qF_j f_j$, где $F_j$ --- mark price выплаты. При $f_j<0$ шорт платит. В 00:30 в сигнал входит выплата около полуночи. В 01:00 доступны цены открытия для исполнения. Средняя ставка в первый день составила \FirstMean\%. Пара открылась в 01:00 и получила первые \FirstFunding{} USDT в 08:00 при $f_j=0{,}01\%$ и $F_j=3\,345{,}84$~USDT.
 
-\textbf{Исполнение.} Taker-комиссии без скидок составляют 0,10\% на споте и 0,05\% на perpetual. Для небольшого ордера ETHUSDT закладываем 1 б.п. проскальзывания на ногу. К цене открытия добавляем 0,01\% при покупке и вычитаем 0,01\% при продаже. Сделки и переводы внутри Binance проходят без газа \cite{binance}.
+\textbf{Исполнение.} Taker-комиссии без скидок составляют 0,10\% на споте и 0,05\% на perpetual. Для небольшого ордера ETHUSDT закладываем 1 б.п. проскальзывания на ногу. К цене открытия добавляем 0,01\% при покупке и вычитаем 0,01\% при продаже. Сделки и переводы внутри Binance проходят без газа~\cite{binance}.
 
-\textbf{Aave V3.} USDT на Ethereum, дневные снимки DefiLlama. Поле \texttt{apyBase} возвращает \texttt{liquidityRate} в процентах. В 01:00 последний снимок давностью до 24 ч задаёт APR $a_d$ в долях на следующие сутки. При отсутствии свежей ставки прогон останавливается. Суточный множитель $1+a_d/365$, часовой $(1+a_d/365)^{1/24}$ \cite{aave}.
+\textbf{Aave V3.} USDT на Ethereum, дневные снимки DefiLlama. Поле \texttt{apyBase} возвращает \texttt{liquidityRate} в процентах. В 01:00 последний снимок давностью до 24 ч задаёт APR $a_d$ в долях на следующие сутки. При отсутствии свежей ставки прогон останавливается. Суточный множитель $1+a_d/365$, часовой $(1+a_d/365)^{1/24}$~\cite{aave}.
 
-\textbf{Газ.} Вход включает 50 тыс. gas за approve и 220 тыс. за supply, выход --- 160 тыс. Стоимость в USDT равна $u(b+10^9)10^{-18}S_t$, где $u$ --- модельный объём gas, $b$ --- base fee предшествующего блока в wei, $10^9$ wei --- чаевые в 1 gwei. Вход стоил \AaveIn{} USDT, выход \AaveOut{} USDT \cite{ethrpc}.
+\textbf{Газ.} Вход включает 50 тыс. gas за approve и 220 тыс. за supply, выход --- 160 тыс. Стоимость в USDT равна $u(b+10^9)10^{-18}S_t$, где $u$ --- модельный объём gas, $b$ --- base fee предшествующего блока в wei, $10^9$ wei --- чаевые в 1 gwei. Вход стоил \AaveIn{} USDT, выход \AaveOut{} USDT~\cite{ethrpc}.
 
-\textbf{Границы модели.} Дробные лоты и одновременное исполнение ног. Стакан, ADL, depeg и кредитные потери вне расчёта. Дневные ставки приближают индекс Aave. Капитал уже на нужной площадке. Позиции и начисления моделирует fractal-defi 1.4.0. Его basis example использован для API \cite{fractal}.
+\textbf{Границы модели.} Дробные лоты и одновременное исполнение ног. Стакан, ADL, depeg и кредитные потери вне расчёта. Дневные ставки приближают индекс Aave. Капитал уже на нужной площадке. Позиции и начисления моделирует fractal-defi 1.4.0. Его basis example использован для API~\cite{fractal}.
 
-\newpage
+\clearpage
 \section{Результаты}
 
 \begin{table}[!ht]
 \centering
 \caption{Итог за 365 суток на капитал 10\,000 USDT.}
 \small
-\renewcommand{\arraystretch}{1.2}
-\setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
 Стратегия & \shortstack[r]{Чистый PnL\\USDT} & \shortstack[r]{CAGR\\\%} & \shortstack[r]{Макс. просадка\\\%} & Sharpe & \shortstack[r]{Оборот\\USDT} & \shortstack[r]{Издержки\\USDT} \\
@@ -107,12 +98,12 @@ Sharpe $=\sqrt{365}\,\bar r/s_r$ при ставке сравнения 0\%. $r$
 
 За \PositiveDays{} суток положительного сигнала статическая пара, фильтр и Aave получили \PositiveStaticPnL{}, \PositiveFilterPnL{} и \PositiveAavePnL{} USDT. За \NonpositiveDays{} суток неположительного сигнала получили \NonpositiveStaticPnL{}, \NonpositiveFilterPnL{} и \NonpositiveAavePnL{} USDT. Во втором режиме фильтр заплатил за закрытия, а статика получила \NonpositiveStaticFunding{} USDT фандинга.
 
-\newpage
+\clearpage
 \section{Почему фильтр проиграл}
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.95\linewidth]{components.pdf}
+\includegraphics[width=\linewidth]{components.pdf}
 \caption{Накопленный PnL. Сверху ценовые ноги, снизу базис, выплаты и издержки.}
 \end{figure}
 
@@ -124,14 +115,12 @@ Sharpe $=\sqrt{365}\,\bar r/s_r$ при ставке сравнения 0\%. $r$
 
 \textbf{Итог.} Повторные сделки стоили больше прибавки по фандингу и базису. Разность чистых PnL составила \DeltaPnL{} USDT. Накопленные компоненты сходятся с изменением капитала на каждом часу до $10^{-7}$ USDT. Слагаемые округлены отдельно.
 
-{\small
 \begin{thebibliography}{9}
-\setlength{\itemsep}{1pt}
 \bibitem{pricing} Ackerer, Hugonnier, Jermann. \href{https://www.nber.org/papers/w32936}{\textit{Perpetual Futures Pricing}}. NBER WP 32936, 2024.
 \bibitem{binance} Binance. \href{https://github.com/binance/binance-public-data}{Архив и формат свечей} · \href{https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History}{API выплат} · \href{https://www.binance.com/en/support/faq/detail/360033525031}{правила фандинга} · тарифы \href{https://www.binance.com/en/fee/trading}{spot} и \href{https://www.binance.com/en/support/faq/detail/360033544231}{perpetual}.
 \bibitem{aave} Aave V3. \href{https://defillama.com/yields/pool/f981a304-bb6c-45b8-b0c5-fd2f515ad23a}{История USDT} · \href{https://github.com/DefiLlama/yield-server/blob/e31dcaf59c38136c90f062a93f22f28f4a50ba5f/src/adaptors/aave-v3/index.js}{адаптер DefiLlama} · \href{https://github.com/aave/aave-v3-core/blob/master/contracts/protocol/libraries/logic/ReserveLogic.sol}{ReserveLogic}.
 \bibitem{ethrpc} Ethereum. \href{https://ethereum.github.io/execution-apis/api/methods/eth_getBlockByNumber/}{Execution API} · блоки \href{https://etherscan.io/block/21526190}{21\,526\,190} и \href{https://etherscan.io/block/24136351}{24\,136\,351}.
 \bibitem{fractal} Logarithm Labs. \href{https://github.com/Logarithm-Labs/fractal-defi/tree/v1.4.0}{Fractal 1.4.0} · \href{https://github.com/Logarithm-Labs/fractal-defi/blob/v1.4.0/examples/basis/backtest.py}{basis example}, commit \texttt{05acf09}.
-\end{thebibliography}}
+\end{thebibliography}
 
 \end{document}
